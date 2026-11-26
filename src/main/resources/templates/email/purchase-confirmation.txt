@@ -1,0 +1,27 @@
+Dear [(${firstName})],
+
+Thank you for enrolling in [(${packageName})] with [(${siteName})]. Your payment was successful, and your course is now ready.
+
+ORDER SUMMARY
+Order number:        [(${orderId})]
+Date of purchase:    [(${purchaseDate})]
+Course/Package/Plan: [(${packageName})]
+[# th:if="${profession != null}"]Profession stream:   [(${profession})]
+[/]Access period:       [(${accessStartDate})] to [(${accessEndDate})]
+Amount paid:         [(${currency})] [(${amountPaid})]
+[# th:if="${paymentMethod != null}"]Payment method:      [(${paymentMethod})][# th:if="${cardLast4 != null}"] ending in [(${cardLast4})][/]
+[/]
+HOW TO GET STARTED
+- Log in at [(${loginUrl})] using this email address: [(${userEmail})]
+
+NEED HELP?
+If you have trouble logging in or any questions about your course, our support team is happy to help.
+Email: [(${supportEmail})]
+
+We wish you every success on your OET journey and in your healthcare career.
+
+Warm regards,
+[(${websiteUrl})]
+
+--
+This is an automated message sent to [(${userEmail})] because you made a purchase on [(${siteName})]. Please do not reply directly to this email.

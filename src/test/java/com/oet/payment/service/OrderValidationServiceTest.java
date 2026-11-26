@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -27,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -53,7 +55,8 @@ class OrderValidationServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new OrderValidationService(sslCommerzClient, paymentRepository, transactionTemplate);
+        service = new OrderValidationService(sslCommerzClient, paymentRepository, transactionTemplate,
+                mock(ApplicationEventPublisher.class));
         payment = Payment.builder()
                 .user(User.builder().email(EMAIL).build())
                 .pricingPackage(GOLD)
@@ -156,7 +159,7 @@ class OrderValidationServiceTest {
         givenOwnedPayment();
         when(sslCommerzClient.validate(VAL_ID)).thenReturn(new SslCommerzValidationResponse(
                 "VALID", null, "OETOTHER", VAL_ID, new BigDecimal("1500.00"), null, "BDT", "BDT",
-                new BigDecimal("1500.00"), "BANK1", "VISA-Dutch Bangla", "VISA", 0, "Safe"));
+                new BigDecimal("1500.00"), "BANK1", "VISA-Dutch Bangla", "VISA", 0, "Safe", null));
 
         assertThatThrownBy(() -> service.validateOrder(request(), EMAIL))
                 .isInstanceOf(PaymentValidationException.class);
@@ -198,6 +201,6 @@ class OrderValidationServiceTest {
         BigDecimal amount = currencyAmount == null ? null : new BigDecimal(currencyAmount);
         return new SslCommerzValidationResponse(
                 status, "2026-10-23 22:00:00", TRAN_ID, VAL_ID, amount, amount, "BDT", "BDT",
-                amount, "BANK1", "VISA-Dutch Bangla", "VISA", riskLevel, "Safe");
+                amount, "BANK1", "VISA-Dutch Bangla", "VISA", riskLevel, "Safe", null);
     }
 }

@@ -23,7 +23,9 @@ public record SslCommerzValidationResponse(
         @JsonProperty("card_type") String cardType,
         @JsonProperty("card_brand") String cardBrand,
         @JsonProperty("risk_level") Integer riskLevel,
-        @JsonProperty("risk_title") String riskTitle
+        @JsonProperty("risk_title") String riskTitle,
+        /** Masked card number, e.g. 432149XXXXXX0667. Not persisted. */
+        @JsonProperty("card_no") String cardNumber
 ) {
     /** VALIDATED means the transaction is valid but was already validated by an earlier call. */
     public boolean isValid() {

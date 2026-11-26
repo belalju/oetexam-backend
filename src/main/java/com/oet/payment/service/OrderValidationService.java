@@ -8,11 +8,13 @@ import com.oet.payment.dto.SslCommerzValidationResponse;
 import com.oet.payment.entity.Payment;
 import com.oet.payment.entity.PaymentStatus;
 import com.oet.payment.entity.PricingPackage;
+import com.oet.payment.event.PurchaseCompletedEvent;
 import com.oet.payment.exception.PaymentValidationException;
 import com.oet.payment.repository.PaymentRepository;
 import com.oet.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
@@ -33,6 +35,7 @@ public class OrderValidationService {
     private final SslCommerzClient sslCommerzClient;
     private final PaymentRepository paymentRepository;
     private final TransactionTemplate transactionTemplate;
+    private final ApplicationEventPublisher eventPublisher;
 
     // Not transactional: the gateway call must not hold a DB transaction open.
     public OrderValidationResponse validateOrder(OrderValidationRequest request, String customerEmail) {
@@ -93,7 +96,25 @@ public class OrderValidationService {
         payment.setValidatedAt(LocalDateTime.now());
         if (payment.getStatus() == PaymentStatus.VALID) {
             recordPaymentOnUser(payment);
+            // Delivered after commit by PurchaseEmailListener; built here while the user is still loaded.
+            eventPublisher.publishEvent(toPurchaseEvent(payment, validation));
         }
+    }
+
+    private PurchaseCompletedEvent toPurchaseEvent(Payment payment, SslCommerzValidationResponse validation) {
+        User user = payment.getUser();
+        return new PurchaseCompletedEvent(
+                user.getEmail(),
+                user.getFirstName(),
+                user.getProfession(),
+                payment.getTransactionId(),
+                payment.getPricingPackage().getName(),
+                payment.getValidatedAt(),
+                user.getPackageExpirationDate(),
+                payment.getAmount(),
+                payment.getCurrency(),
+                payment.getCardType(),
+                PurchaseCompletedEvent.cardLast4(validation.cardNumber()));
     }
 
     // Runs inside updateIfPending's transaction, so the lazily loaded user is managed and saved on commit.

@@ -35,6 +35,11 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      # Fail fast instead of hanging the async mail thread on a bad SMTP connection (ms)
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 server:
   tomcat:
@@ -55,6 +60,10 @@ app:
   mail:
     from: ${MAIL_FROM:no-reply@oetpractice.com}
     verification-token-expiration-hours: 24
+    site-name: ${MAIL_SITE_NAME:OET Practice}
+    support-email: ${MAIL_SUPPORT_EMAIL:support@oetpractice.com}
+    website-url: ${MAIL_WEBSITE_URL:${app.frontend.base-url}}
+    login-url: ${MAIL_LOGIN_URL:${app.frontend.base-url}/auth/login}
   frontend:
     base-url: ${FRONTEND_BASE_URL:http://localhost:4200}
   backend:
