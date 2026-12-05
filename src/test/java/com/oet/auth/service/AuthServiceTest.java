@@ -6,7 +6,9 @@ import com.oet.auth.dto.RegisterRequest;
 import com.oet.auth.dto.RegisterResponse;
 import com.oet.auth.dto.ResendVerificationRequest;
 import com.oet.auth.dto.VerifyEmailRequest;
+import com.oet.auth.dto.RefreshTokenRequest;
 import com.oet.auth.entity.EmailVerificationToken;
+import com.oet.auth.entity.RefreshToken;
 import com.oet.auth.repository.EmailVerificationTokenRepository;
 import com.oet.auth.repository.RefreshTokenRepository;
 import com.oet.common.exception.BusinessException;
@@ -23,6 +25,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -209,5 +212,21 @@ class AuthServiceTest {
         when(jwtTokenProvider.generateAccessToken(userDetails)).thenReturn("access-token");
         when(jwtTokenProvider.getRefreshTokenExpirationMs()).thenReturn(604800000L);
         when(jwtTokenProvider.getAccessTokenExpirationMs()).thenReturn(3600000L);
+    }
+
+    @Test
+    void refresh_disabledUser_throwsDisabledAndIssuesNoTokens() {
+        User user = sampleUser();
+        user.setActive(false);
+        RefreshToken stored = RefreshToken.builder()
+                .user(user)
+                .token("refresh-token")
+                .expiresAt(LocalDateTime.now().plusDays(1))
+                .build();
+        when(refreshTokenRepository.findByToken("refresh-token")).thenReturn(Optional.of(stored));
+
+        assertThatThrownBy(() -> authService.refresh(new RefreshTokenRequest("refresh-token")))
+                .isInstanceOf(DisabledException.class);
+        verify(jwtTokenProvider, never()).generateAccessToken(any());
     }
 }

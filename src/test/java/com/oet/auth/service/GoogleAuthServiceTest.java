@@ -2,6 +2,8 @@ package com.oet.auth.service;
 
 import com.oet.auth.dto.AuthResponse;
 import com.oet.auth.dto.GoogleLoginRequest;
+import com.oet.auth.repository.EmailVerificationTokenRepository;
+import com.oet.auth.repository.RefreshTokenRepository;
 import com.oet.user.entity.AuthProvider;
 import com.oet.user.entity.User;
 import com.oet.user.entity.UserRole;
@@ -38,6 +40,10 @@ class GoogleAuthServiceTest {
     private UserRepository userRepository;
     @Mock
     private AuthService authService;
+    @Mock
+    private RefreshTokenRepository refreshTokenRepository;
+    @Mock
+    private EmailVerificationTokenRepository emailVerificationTokenRepository;
 
     private GoogleAuthService googleAuthService;
 
@@ -56,7 +62,8 @@ class GoogleAuthServiceTest {
     }
 
     private void init() {
-        googleAuthService = new GoogleAuthService(googleIdTokenDecoder, userRepository, authService);
+        googleAuthService = new GoogleAuthService(googleIdTokenDecoder, userRepository, authService,
+                refreshTokenRepository, emailVerificationTokenRepository);
     }
 
     @Test
@@ -109,6 +116,7 @@ class GoogleAuthServiceTest {
                 .email("user@example.com")
                 .role(UserRole.APPLICANT)
                 .authProvider(AuthProvider.LOCAL)
+                .passwordHash("attacker-chosen-hash")
                 .active(true)
                 .emailVerified(false)
                 .build();
@@ -122,7 +130,36 @@ class GoogleAuthServiceTest {
         assertThat(existing.getGoogleSub()).isEqualTo("google-sub-123");
         assertThat(existing.isEmailVerified()).isTrue();
         assertThat(existing.getAuthProvider()).isEqualTo(AuthProvider.LOCAL);
+        // Whoever registered the unverified account must not keep a working password.
+        assertThat(existing.getPasswordHash()).isNull();
+        verify(refreshTokenRepository).deleteByUserId(5L);
+        verify(emailVerificationTokenRepository).deleteByUserId(5L);
         verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void loginWithGoogle_linkingVerifiedAccount_keepsPassword() {
+        init();
+        Jwt jwt = buildJwt(Map.of());
+        User existing = User.builder()
+                .id(6L)
+                .email("user@example.com")
+                .role(UserRole.APPLICANT)
+                .authProvider(AuthProvider.LOCAL)
+                .passwordHash("owner-hash")
+                .active(true)
+                .emailVerified(true)
+                .build();
+        when(googleIdTokenDecoder.decode(ID_TOKEN)).thenReturn(jwt);
+        when(userRepository.findByGoogleSub("google-sub-123")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(existing));
+        when(authService.buildAuthResponse(existing)).thenReturn(mock(AuthResponse.class));
+
+        googleAuthService.loginWithGoogle(new GoogleLoginRequest(ID_TOKEN));
+
+        assertThat(existing.getPasswordHash()).isEqualTo("owner-hash");
+        assertThat(existing.getGoogleSub()).isEqualTo("google-sub-123");
+        verify(refreshTokenRepository, never()).deleteByUserId(any());
     }
 
     @Test

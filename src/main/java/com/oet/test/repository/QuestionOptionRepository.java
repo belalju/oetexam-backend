@@ -5,7 +5,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Optional;
+
 public interface QuestionOptionRepository extends JpaRepository<QuestionOption, Long> {
+
+    Optional<QuestionOption> findByIdAndQuestionId(Long id, Long questionId);
 
     @Modifying
     @Query("DELETE FROM QuestionOption o WHERE o.question.id = :questionId")

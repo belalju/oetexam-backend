@@ -42,10 +42,6 @@ public class SecurityConfig {
             "/api/packages",
             "/api/payments/ipn",
             "/api/payments/callback/**",
-            "/swagger-ui.html",
-            "/swagger-ui/**",
-            "/api-docs/**",
-            "/v3/api-docs/**",
             "/actuator/health"
     };
 
@@ -72,8 +68,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(userDetailsService);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
         return provider;
     }

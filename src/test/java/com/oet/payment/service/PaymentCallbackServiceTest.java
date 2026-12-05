@@ -22,6 +22,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,6 +50,7 @@ class PaymentCallbackServiceTest {
 
     @Test
     void handleSuccess_validatedPayment_redirectsToSuccessPage() {
+        when(signatureVerifier.isValid(SUCCESS_PARAMS)).thenReturn(true);
         when(orderValidationService.confirmPayment(TRAN_ID, VAL_ID)).thenReturn(payment(PaymentStatus.VALID));
 
         assertThat(service.handleSuccess(SUCCESS_PARAMS)).hasToString(
@@ -57,6 +59,7 @@ class PaymentCallbackServiceTest {
 
     @Test
     void handleSuccess_highRiskPayment_stillRedirectsToSuccessPage() {
+        when(signatureVerifier.isValid(SUCCESS_PARAMS)).thenReturn(true);
         when(orderValidationService.confirmPayment(TRAN_ID, VAL_ID)).thenReturn(payment(PaymentStatus.ON_HOLD));
 
         assertThat(service.handleSuccess(SUCCESS_PARAMS).getPath()).isEqualTo("/payment/success");
@@ -64,6 +67,7 @@ class PaymentCallbackServiceTest {
 
     @Test
     void handleSuccess_invalidTransaction_redirectsToFailPage() {
+        when(signatureVerifier.isValid(SUCCESS_PARAMS)).thenReturn(true);
         when(orderValidationService.confirmPayment(TRAN_ID, VAL_ID))
                 .thenThrow(new PaymentValidationException("Transaction is not valid"));
 
@@ -73,6 +77,7 @@ class PaymentCallbackServiceTest {
 
     @Test
     void handleSuccess_paymentAlreadyFailed_redirectsToFailPage() {
+        when(signatureVerifier.isValid(SUCCESS_PARAMS)).thenReturn(true);
         when(orderValidationService.confirmPayment(TRAN_ID, VAL_ID)).thenReturn(payment(PaymentStatus.FAILED));
 
         assertThat(service.handleSuccess(SUCCESS_PARAMS).getPath()).isEqualTo("/payment/fail");
@@ -80,11 +85,21 @@ class PaymentCallbackServiceTest {
 
     @Test
     void handleSuccess_gatewayDown_redirectsToSuccessPageForRetry() {
+        when(signatureVerifier.isValid(SUCCESS_PARAMS)).thenReturn(true);
         when(orderValidationService.confirmPayment(TRAN_ID, VAL_ID))
                 .thenThrow(new PaymentGatewayException("Payment gateway is unavailable"));
 
         assertThat(service.handleSuccess(SUCCESS_PARAMS)).hasToString(
                 "http://localhost:4200/payment/success?tran_id=OETABC123&val_id=VAL123");
+    }
+
+    @Test
+    void handleSuccess_unsignedCallback_redirectsToFailPageWithoutCallingGateway() {
+        when(signatureVerifier.isValid(SUCCESS_PARAMS)).thenReturn(false);
+
+        assertThat(service.handleSuccess(SUCCESS_PARAMS)).hasToString(
+                "http://localhost:4200/payment/fail?tran_id=OETABC123");
+        verifyNoInteractions(orderValidationService);
     }
 
     @Test

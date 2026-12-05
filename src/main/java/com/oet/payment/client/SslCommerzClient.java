@@ -1,7 +1,5 @@
 package com.oet.payment.client;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.oet.payment.config.SslCommerzProperties;
 import com.oet.payment.dto.SslCommerzSessionQueryResponse;
 import com.oet.payment.dto.SslCommerzSessionResponse;
@@ -18,6 +16,8 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 
@@ -126,7 +126,7 @@ public class SslCommerzClient {
     private <T> T parse(String body, Class<T> type) {
         try {
             return objectMapper.readValue(body, type);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             log.error("Unparseable SSLCommerz response for {}", type.getSimpleName());
             throw new PaymentGatewayException("Invalid response from payment gateway", ex);
         }

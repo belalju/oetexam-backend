@@ -29,7 +29,7 @@ public class ReportService {
         OetTest test = testRepository.findById(testId)
                 .orElseThrow(() -> new NotFoundException("Test not found: " + testId));
 
-        long total = attemptRepository.count();
+        long total = attemptRepository.countByTestId(testId);
         long completed = attemptRepository.countCompletedByTestId(testId);
         Double avgScore = attemptRepository.averageScoreByTestId(testId);
 

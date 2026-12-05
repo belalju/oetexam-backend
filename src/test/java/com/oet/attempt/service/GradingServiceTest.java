@@ -98,4 +98,15 @@ class GradingServiceTest {
         assertThat(gradingService.grade(answerOf("30-60 minutes"), question)).isTrue();
         assertThat(gradingService.grade(answerOf("minutes"), question)).isFalse();
     }
+
+    @Test
+    void gapFill_pastedSentenceOrWordListDoesNotPass() {
+        CorrectAnswer correctAnswer = CorrectAnswer.builder().correctText("fracture").build();
+        Question question = questionOf(QuestionType.GAP_FILL, correctAnswer);
+
+        assertThat(gradingService.grade(answerOf(
+                "falling on an outstretched hand is a typical cause of a fracture of the elbow"), question)).isFalse();
+        assertThat(gradingService.grade(answerOf("fracture dislocation sprain bruise strain"), question)).isFalse();
+        assertThat(gradingService.grade(answerOf("it is a fracture"), question)).isTrue();
+    }
 }

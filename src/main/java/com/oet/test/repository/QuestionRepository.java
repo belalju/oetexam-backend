@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface QuestionRepository extends JpaRepository<Question, Long> {
 
@@ -19,4 +20,7 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     List<Question> findAllByTestIdWithCorrectAnswers(Long testId);
 
     List<Question> findByQuestionGroupIdOrderBySortOrderAsc(Long groupId);
+
+    @Query("SELECT q FROM Question q WHERE q.id = :questionId AND q.questionGroup.testPart.test.id = :testId")
+    Optional<Question> findByIdAndTestId(Long questionId, Long testId);
 }

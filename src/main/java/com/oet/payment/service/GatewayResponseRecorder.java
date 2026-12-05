@@ -1,8 +1,6 @@
 package com.oet.payment.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.oet.payment.client.SslCommerzSignatureVerifier;
 import com.oet.payment.entity.GatewayEventType;
 import com.oet.payment.entity.PaymentGatewayResponse;
 import com.oet.payment.repository.PaymentGatewayResponseRepository;
@@ -11,6 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,11 +35,18 @@ public class GatewayResponseRecorder {
 
     private final PaymentGatewayResponseRepository repository;
     private final ObjectMapper objectMapper;
+    private final SslCommerzSignatureVerifier signatureVerifier;
 
     /**
-     * Records a form payload the gateway posted to us (IPN or redirect callback).
+     * Records a form payload the gateway posted to us (IPN or redirect callback). These endpoints are
+     * public, so only payloads carrying a valid SSLCommerz signature are stored; anything else is
+     * dropped, so nobody can fill the table with arbitrary content.
      */
     public void recordPayload(GatewayEventType eventType, Map<String, String> payload) {
+        if (!signatureVerifier.isValid(payload)) {
+            log.warn("Unsigned SSLCommerz {} payload not recorded", eventType);
+            return;
+        }
         save(eventType, payload.get(TRANSACTION_ID_FIELD), null, objectMapper.valueToTree(payload));
     }
 
@@ -49,7 +57,7 @@ public class GatewayResponseRecorder {
      */
     public void recordExchange(GatewayEventType eventType, Map<String, String> request, String responseBody) {
         JsonNode response = StringUtils.hasText(responseBody) ? toJson(responseBody) : null;
-        String transactionId = response == null ? "" : response.path(TRANSACTION_ID_FIELD).asText("");
+        String transactionId = response == null ? "" : response.path(TRANSACTION_ID_FIELD).asString("");
         if (!StringUtils.hasText(transactionId)) {
             transactionId = request.get(TRANSACTION_ID_FIELD);
         }
@@ -81,7 +89,7 @@ public class GatewayResponseRecorder {
             if (json != null && json.isObject()) {
                 return json;
             }
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             log.debug("SSLCommerz response is not JSON, storing it as raw text");
         }
         return objectMapper.createObjectNode().put(RAW_BODY_FIELD, body);

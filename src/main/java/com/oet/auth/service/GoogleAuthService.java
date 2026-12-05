@@ -2,6 +2,8 @@ package com.oet.auth.service;
 
 import com.oet.auth.dto.AuthResponse;
 import com.oet.auth.dto.GoogleLoginRequest;
+import com.oet.auth.repository.EmailVerificationTokenRepository;
+import com.oet.auth.repository.RefreshTokenRepository;
 import com.oet.user.entity.AuthProvider;
 import com.oet.user.entity.User;
 import com.oet.user.entity.UserRole;
@@ -25,13 +27,19 @@ public class GoogleAuthService {
     private final JwtDecoder googleIdTokenDecoder;
     private final UserRepository userRepository;
     private final AuthService authService;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final EmailVerificationTokenRepository emailVerificationTokenRepository;
 
     public GoogleAuthService(@Qualifier("googleIdTokenDecoder") JwtDecoder googleIdTokenDecoder,
                               UserRepository userRepository,
-                              AuthService authService) {
+                              AuthService authService,
+                              RefreshTokenRepository refreshTokenRepository,
+                              EmailVerificationTokenRepository emailVerificationTokenRepository) {
         this.googleIdTokenDecoder = googleIdTokenDecoder;
         this.userRepository = userRepository;
         this.authService = authService;
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.emailVerificationTokenRepository = emailVerificationTokenRepository;
     }
 
     @Transactional
@@ -49,17 +57,30 @@ public class GoogleAuthService {
         String email = jwt.getClaimAsString("email").toLowerCase();
 
         User user = userRepository.findByGoogleSub(sub)
-                .or(() -> userRepository.findByEmail(email).map(existing -> {
-                    existing.setGoogleSub(sub);
-                    existing.setEmailVerified(true);
-                    return existing;
-                }))
+                .or(() -> userRepository.findByEmail(email).map(existing -> linkGoogleAccount(existing, sub)))
                 .orElseGet(() -> createGoogleUser(jwt, sub, email));
 
         if (!user.isActive()) {
             throw new DisabledException("Account is disabled");
         }
         return authService.buildAuthResponse(user);
+    }
+
+    /**
+     * Links a Google identity to the local account with the same email. An unverified account may
+     * have been registered by someone else who knew only the email, so its password and tokens are
+     * discarded before Google's verified email takes it over.
+     */
+    private User linkGoogleAccount(User existing, String sub) {
+        if (!existing.isEmailVerified()) {
+            existing.setPasswordHash(null);
+            refreshTokenRepository.deleteByUserId(existing.getId());
+            emailVerificationTokenRepository.deleteByUserId(existing.getId());
+            log.info("Discarded password of unverified account id={} on Google link", existing.getId());
+        }
+        existing.setGoogleSub(sub);
+        existing.setEmailVerified(true);
+        return existing;
     }
 
     private User createGoogleUser(Jwt jwt, String sub, String email) {

@@ -17,6 +17,8 @@ import java.util.stream.Collectors;
 @Service
 public class GradingService {
 
+    private static final int MAX_EXTRA_WORDS = 3;
+
     private static final Set<String> FILLER_WORDS = Set.of(
             "a", "an", "the", "and", "or", "of", "to", "in", "on", "at", "for", "with", "is", "are");
 
@@ -84,7 +86,7 @@ public class GradingService {
 
     /**
      * Correct if the submitted answer equals the expected one after normalization,
-     * contains every word of it (punctuation ignored), e.g. "94 or higher" matches "94%",
+     * contains every word of it with at most three other meaningful words (punctuation ignored), e.g. "94 or higher" matches "94%",
      * or is a shortened form of it (see {@link #isMainPartOf}).
      */
     private boolean matchesTextAnswer(String submitted, Set<String> submittedWords, String expected) {
@@ -112,9 +114,19 @@ public class GradingService {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * Allows the answer inside a short sentence, but only a few meaningful extra words, so pasting
+     * a passage or a list of candidate words from the text does not count as correct.
+     */
     private boolean containsAllWords(Set<String> submittedWords, String phrase) {
         Set<String> phraseWords = tokenize(phrase);
-        return !phraseWords.isEmpty() && submittedWords.containsAll(phraseWords);
+        if (phraseWords.isEmpty() || !submittedWords.containsAll(phraseWords)) {
+            return false;
+        }
+        long extraWords = submittedWords.stream()
+                .filter(word -> !phraseWords.contains(word) && !FILLER_WORDS.contains(word))
+                .count();
+        return extraWords <= MAX_EXTRA_WORDS;
     }
 
     private Set<String> tokenize(String text) {

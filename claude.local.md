@@ -3,7 +3,7 @@
 ## Project Overview
 
 Build a full-stack OET (Occupational English Test) Practice Test Application with:
-- **Backend:** Spring Boot 3.x (Java 17+), Spring Security with JWT, Spring Data JPA
+- **Backend:** Spring Boot 4.x (Java 25), Spring Security with JWT, Spring Data JPA
 - **Frontend:** Angular 18+, Angular Material, TailwindCSS
 - **Purpose:** Admin creates OET Reading & Listening practice tests; Applicants take timed tests and get auto-graded results
 
@@ -22,13 +22,13 @@ oet-practice-app/
 | Layer | Technology                                                      |
 |-------|-----------------------------------------------------------------|
 | Frontend | Angular 18+, Angular Material, TailwindCSS, RxJS                |
-| Backend | Spring Boot 3.x, Java 17+                                       |
+| Backend | Spring Boot 4.x, Java 25                                        |
 | Security | Spring Security + JWT (access + refresh tokens)                 |
 | Database | MySQL                                                       |
 | ORM | Spring Data JPA / Hibernate                                     |
 | Build | Maven (backend), npm (frontend)                                 |
 | File Storage | Local filesystem (`/uploads/audio/`) — configurable to S3 later |
-| API Docs | SpringDoc OpenAPI (Swagger UI)                                  |
+| API Docs | None (springdoc removed)                                        |
 
 ---
 
@@ -216,8 +216,7 @@ backend/
 │   │   │   ├── SecurityConfig.java          # Spring Security with JWT
 │   │   │   ├── JwtAuthenticationFilter.java
 │   │   │   ├── JwtTokenProvider.java
-│   │   │   ├── CorsConfig.java
-│   │   │   └── OpenApiConfig.java           # Swagger config
+│   │   │   └── CorsConfig.java
 │   │   ├── auth/
 │   │   │   ├── dto/
 │   │   │   │   ├── LoginRequest.java

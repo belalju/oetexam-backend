@@ -39,6 +39,12 @@ public class PaymentCallbackService {
         if (!StringUtils.hasText(transactionId)) {
             return resultPage(FAIL_PAGE, null, null);
         }
+        // Checked before calling SSLCommerz, so this public endpoint cannot be used to make
+        // validation calls with our store credentials. The IPN still confirms a real payment.
+        if (!signatureVerifier.isValid(params)) {
+            log.warn("Unsigned success callback rejected: tran_id={}", transactionId);
+            return resultPage(FAIL_PAGE, transactionId, null);
+        }
         try {
             Payment payment = orderValidationService.confirmPayment(transactionId, validationId);
             String page = payment.getStatus().isPaid() ? SUCCESS_PAGE : FAIL_PAGE;

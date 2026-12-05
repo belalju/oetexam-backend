@@ -1,8 +1,8 @@
 package com.oet.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -30,7 +30,7 @@ class JacksonConfigTest {
     }
 
     private static ObjectMapper buildObjectMapper() {
-        Jackson2ObjectMapperBuilder builder = new Jackson2ObjectMapperBuilder();
+        JsonMapper.Builder builder = JsonMapper.builder();
         new JacksonConfig().utcLocalDateTimeCustomizer().customize(builder);
         return builder.build();
     }

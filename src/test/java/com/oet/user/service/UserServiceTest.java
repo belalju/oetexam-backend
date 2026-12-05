@@ -1,5 +1,6 @@
 package com.oet.user.service;
 
+import com.oet.auth.repository.RefreshTokenRepository;
 import com.oet.common.exception.NotFoundException;
 import com.oet.user.dto.UserProfileDto;
 import com.oet.user.entity.User;
@@ -16,6 +17,8 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -25,6 +28,8 @@ class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private RefreshTokenRepository refreshTokenRepository;
 
     @InjectMocks
     private UserService userService;
@@ -66,5 +71,29 @@ class UserServiceTest {
 
     private static User applicant() {
         return User.builder().email(EMAIL).firstName("Test").lastName("User").role(UserRole.APPLICANT).build();
+    }
+
+    @Test
+    void toggleUserStatus_disablingUser_revokesRefreshTokens() {
+        User user = User.builder().id(7L).email(EMAIL).role(UserRole.APPLICANT).active(true).build();
+        when(userRepository.findById(7L)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+
+        userService.toggleUserStatus(7L);
+
+        assertThat(user.isActive()).isFalse();
+        verify(refreshTokenRepository).deleteByUserId(7L);
+    }
+
+    @Test
+    void toggleUserStatus_enablingUser_keepsTokensUntouched() {
+        User user = User.builder().id(7L).email(EMAIL).role(UserRole.APPLICANT).active(false).build();
+        when(userRepository.findById(7L)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+
+        userService.toggleUserStatus(7L);
+
+        assertThat(user.isActive()).isTrue();
+        verifyNoInteractions(refreshTokenRepository);
     }
 }

@@ -4,8 +4,8 @@
 
 This project is a Spring Boot-based backend service designed for scalability, security, and maintainability.
 
-* Java: 17+
-* Spring Boot: 3.x
+* Java: 25
+* Spring Boot: 4.x (Jackson 3: use `tools.jackson.*`; annotations stay `com.fasterxml.jackson.annotation`)
 * Architecture: Clean / Hexagonal
 * Build Tool: Maven / Gradle
 * Database: MySQL
@@ -149,8 +149,7 @@ com.oet.project
 
 ## API Documentation
 
-* Use OpenAPI / Swagger
-* Keep documentation updated
+* No OpenAPI / Swagger: springdoc was removed. Do not add it back or put `@Operation` / `@Tag` annotations on controllers
 
 ---
 

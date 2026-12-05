@@ -1,5 +1,6 @@
 package com.oet.user.service;
 
+import com.oet.auth.repository.RefreshTokenRepository;
 import com.oet.common.exception.NotFoundException;
 import com.oet.user.dto.UserProfileDto;
 import com.oet.user.entity.User;
@@ -16,6 +17,7 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     @Transactional(readOnly = true)
     public UserProfileDto getProfile(String email) {
@@ -44,6 +46,9 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User not found with id: " + id));
         user.setActive(!user.isActive());
+        if (!user.isActive()) {
+            refreshTokenRepository.deleteByUserId(user.getId());
+        }
         return toDto(userRepository.save(user));
     }
 

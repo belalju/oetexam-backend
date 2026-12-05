@@ -15,7 +15,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.MySQLDialect
+        # jjwt-jackson puts Jackson 2 on the classpath and Hibernate would pick it; JSON columns use Jackson 3
+        type:
+          json_format_mapper: jackson3
         jdbc:
           time_zone: UTC
   jackson:
@@ -49,7 +51,8 @@ spring:
 
 server:
   tomcat:
-    max-http-form-post-size: 75MB
+    # Only SSLCommerz callbacks post url-encoded forms; audio uploads are multipart and use spring.servlet.multipart
+    max-http-form-post-size: 64KB
 
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
@@ -105,10 +108,4 @@ management:
     metrics:
       export:
         enabled: true
-
-springdoc:
-  api-docs:
-    path: /api-docs
-  swagger-ui:
-    path: /swagger-ui.html
 
