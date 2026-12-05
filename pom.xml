@@ -66,12 +66,6 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Flyway MySQL -->
-        <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-mysql</artifactId>
-        </dependency>
-
         <!-- Hypersistence Utils (JSON column type for MySQL) -->
         <dependency>
             <groupId>io.hypersistence</groupId>

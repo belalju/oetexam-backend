@@ -96,6 +96,9 @@ com.oet.project
 
 ## Database & JPA
 
+* No Flyway or Liquibase: Hibernate manages the schema with `ddl-auto: update`
+* Schema changes go in the JPA entities (`@Column`, `@Index`, `@UniqueConstraint`); do not add migration files
+* Renames, column drops, data backfills and seed data are run by hand on each database, never at app startup
 * Use `@Transactional` at service layer
 * Avoid N+1 problem (use fetch join / DTO projection)
 * Add indexes for frequently queried columns
@@ -276,6 +279,7 @@ public UserResponse getUser(Long id) {
 - Do **not** write business logic inside `@Controller` or `@RestController` classes.
 - Do **not** commit secrets, credentials, or `.env` files.
 - Do **not** use `ddl-auto=create-drop` outside local/test environments.
+- Do **not** add Flyway, Liquibase, `schema.sql` or `data.sql` — the schema comes from the entities and existing data is managed by hand.
 - Do **not** return raw JPA entities from REST endpoints — always map to DTOs.
 
 ---

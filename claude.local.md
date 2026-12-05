@@ -34,7 +34,7 @@ oet-practice-app/
 
 ## Database Schema
 
-### IMPORTANT: Create all tables with proper foreign keys, indexes, and constraints. Use Flyway for migrations.
+### IMPORTANT: Flyway has been removed. Hibernate creates the tables from the JPA entities (`ddl-auto: update`), so declare foreign keys, indexes and unique constraints on the entities. The SQL below documents the intended schema; it is not run anywhere. The old migrations are kept for reference in `docs/legacy-flyway-migrations/`.
 
 ### Table: `users`
 ```sql
@@ -293,9 +293,7 @@ backend/
 │   │       └── controller/ReportController.java
 │   └── resources/
 │       ├── application.yml
-│       ├── application-dev.yml
-│       └── db/migration/
-│           └── V1__init_schema.sql           # Flyway migration with all tables above
+│       └── application-dev.yml               # No db/migration: Hibernate manages the schema
 ```
 
 ---
@@ -607,15 +605,12 @@ spring:
     password: root
   jpa:
     hibernate:
-      ddl-auto: validate  # Use Flyway for schema management
+      ddl-auto: update  # Hibernate manages the schema; no Flyway
     show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
   servlet:
     multipart:
       max-file-size: 50MB
@@ -654,12 +649,9 @@ server:
 
 ## Seed Data
 
-Create a Flyway migration `V2__seed_admin_user.sql`:
-```sql
--- Default admin user (password: admin123 — BCrypt hash)
-INSERT INTO users (email, password_hash, first_name, last_name, role)
-VALUES ('admin@oetpractice.com', '$2a$12$LJ3m4ys3PzN1HsK1TBOiaeGFkmOdDJsMRiJq5D0JjSfGkxGNzJwvi', 'Admin', 'User', 'ADMIN');
-```
+There is no automatic seeding (no Flyway, no `data.sql`). The users and pricing_packages tables already hold their data;
+any new seed or reference data is inserted by hand on each database. Admin passwords are BCrypt strength 12:
+generate one with `htpasswd -nBC 12 "" | tr -d ':\n'` and `UPDATE users SET password_hash = ...`.
 
 ---
 
@@ -682,7 +674,7 @@ ng serve --open
 ```bash
 # Create the database
 createdb oet_practice
-# Flyway runs automatically on Spring Boot startup
+# Hibernate creates/updates the tables on Spring Boot startup (ddl-auto: update)
 ```
 
 ---
@@ -690,7 +682,7 @@ createdb oet_practice
 ## Development Workflow
 
 1. Start with backend: entities → repositories → services → controllers
-2. Write Flyway migration first, then create matching JPA entities
+2. Model schema changes in the JPA entities; Hibernate applies new tables/columns on startup. Renames, drops and data fixes are manual SQL
 3. Use DTOs for all API requests/responses — never expose entities directly
 4. Frontend: start with auth module, then admin test builder, then applicant test player
 5. Test the grading logic thoroughly with unit tests — use the OET Sample Test 1 answer key as test data

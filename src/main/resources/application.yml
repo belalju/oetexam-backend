@@ -9,8 +9,9 @@ spring:
     import: optional:file:.env[.properties]
   jpa:
     open-in-view: false
+    # Hibernate owns the schema (no Flyway): creates missing tables/columns, never drops anything
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     properties:
       hibernate:
         format_sql: true
@@ -28,9 +29,6 @@ spring:
       data-source-properties:
         connectionTimeZone: UTC
         forceConnectionTimeZoneToSession: true
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
   servlet:
     multipart:
       max-file-size: 75MB
