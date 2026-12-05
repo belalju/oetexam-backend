@@ -1,5 +1,6 @@
 package com.oet.user.entity;
 
+import com.oet.payment.entity.PackageModules;
 import com.oet.payment.entity.PricingPackage;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -93,6 +94,10 @@ public class User {
 
     @Column(name = "no_of_allowed_test")
     private Integer noOfAllowedTest;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "package_modules", length = 20)
+    private PackageModules packageModules;
 
     // paymentDateTime + pricingPackage.accessDays; access ends at this instant.
     @Column(name = "package_expiration_date")

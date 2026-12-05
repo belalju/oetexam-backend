@@ -60,6 +60,7 @@ public class UserService {
                 user.getCreatedAt(),
                 user.getPackageCode(),
                 user.getNoOfAllowedTest(),
+                user.getPackageModules(),
                 user.getPackageExpirationDate()
         );
     }

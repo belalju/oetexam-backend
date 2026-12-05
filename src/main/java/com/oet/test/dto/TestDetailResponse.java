@@ -12,6 +12,7 @@ public record TestDetailResponse(
         SubTestType subTestType,
         Integer totalTimeLimitMinutes,
         boolean published,
+        boolean free,
         String createdByName,
         LocalDateTime createdAt,
         List<TestPartResponse> parts

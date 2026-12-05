@@ -128,6 +128,7 @@ public class OrderValidationService {
         user.setPricingPackage(pricingPackage);
         user.setPackageCode(pricingPackage.getCode());
         user.setNoOfAllowedTest(pricingPackage.getNoOfAllowedTest());
+        user.setPackageModules(pricingPackage.getModules());
         user.setPackageExpirationDate(payment.getValidatedAt().plusDays(pricingPackage.getAccessDays()));
         user.setTransactionId(payment.getTransactionId());
     }

@@ -1,5 +1,6 @@
 package com.oet.payment.dto;
 
+import com.oet.payment.entity.PackageModules;
 import com.oet.payment.entity.PricingPackage;
 
 import java.math.BigDecimal;
@@ -16,6 +17,7 @@ public record PricingPackageResponse(
         BigDecimal originalPrice,
         String currency,
         Integer noOfAllowedTest,
+        PackageModules modules,
         Integer accessDays,
         boolean popular
 ) {
@@ -28,6 +30,7 @@ public record PricingPackageResponse(
                 pricingPackage.getOriginalPrice(),
                 pricingPackage.getCurrency(),
                 pricingPackage.getNoOfAllowedTest(),
+                pricingPackage.getModules(),
                 pricingPackage.getAccessDays(),
                 pricingPackage.isPopular()
         );

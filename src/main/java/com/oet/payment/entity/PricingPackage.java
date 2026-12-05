@@ -2,6 +2,8 @@ package com.oet.payment.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -54,9 +56,15 @@ public class PricingPackage {
     @Column(nullable = false, length = 3)
     private String currency;
 
-    /** Practice test sets the package unlocks per module (Reading, Listening). */
+    /** Practice test sets the package unlocks per included module. */
     @Column(name = "no_of_allowed_test", nullable = false)
     private Integer noOfAllowedTest;
+
+    /** Which modules the package unlocks. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private PackageModules modules = PackageModules.BOTH;
 
     @Column(name = "access_days", nullable = false)
     private Integer accessDays;

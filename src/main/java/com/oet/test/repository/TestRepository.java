@@ -18,10 +18,15 @@ public interface TestRepository extends JpaRepository<OetTest, Long> {
 
     Page<OetTest> findAllByPublishedTrueAndSubTestType(SubTestType subTestType, Pageable pageable);
 
-    // Publish order defines which tests a package unlocks; pass Pageable.ofSize(n) for the first n.
-    @Query("SELECT t.id FROM OetTest t WHERE t.published = true AND t.subTestType = :subTestType "
-            + "ORDER BY t.createdAt ASC, t.id ASC")
-    List<Long> findPublishedIdsInPublishOrder(@Param("subTestType") SubTestType subTestType, Pageable limit);
+    // Publish order defines which paid (non-free) tests a package unlocks; pass Pageable.ofSize(n) for the first n.
+    @Query("SELECT t.id FROM OetTest t WHERE t.published = true AND t.free = false "
+            + "AND t.subTestType = :subTestType ORDER BY t.createdAt ASC, t.id ASC")
+    List<Long> findPaidPublishedIdsInPublishOrder(@Param("subTestType") SubTestType subTestType, Pageable limit);
+
+    // subTestType null means every module.
+    @Query("SELECT t.id FROM OetTest t WHERE t.published = true AND t.free = true "
+            + "AND (:subTestType IS NULL OR t.subTestType = :subTestType) ORDER BY t.createdAt ASC, t.id ASC")
+    List<Long> findFreePublishedIds(@Param("subTestType") SubTestType subTestType);
 
     Page<OetTest> findAllByIdIn(Collection<Long> ids, Pageable pageable);
 

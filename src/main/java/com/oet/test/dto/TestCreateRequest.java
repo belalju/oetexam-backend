@@ -18,5 +18,8 @@ public record TestCreateRequest(
 
         @NotNull(message = "Time limit is required")
         @Min(value = 1, message = "Time limit must be at least 1 minute")
-        Integer totalTimeLimitMinutes
+        Integer totalTimeLimitMinutes,
+
+        // Optional: null means not free on create and leaves the flag unchanged on update.
+        Boolean free
 ) {}

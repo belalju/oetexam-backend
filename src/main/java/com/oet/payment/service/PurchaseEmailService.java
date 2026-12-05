@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -69,8 +70,14 @@ public class PurchaseEmailService {
         return context;
     }
 
-    private static String formatDate(LocalDateTime dateTime) {
-        return dateTime == null ? null : dateTime.format(DATE_FORMAT);
+    // Stored times are UTC; print them as the date in the configured display zone.
+    private String formatDate(LocalDateTime utcDateTime) {
+        if (utcDateTime == null) {
+            return null;
+        }
+        return utcDateTime.atOffset(ZoneOffset.UTC)
+                .atZoneSameInstant(mailProperties.displayTimeZone())
+                .format(DATE_FORMAT);
     }
 
     private static String formatAmount(BigDecimal amount) {

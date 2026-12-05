@@ -34,7 +34,8 @@ import java.util.List;
 @Entity
 @Table(name = "tests", indexes = {
         @Index(name = "idx_tests_published", columnList = "is_published"),
-        @Index(name = "idx_tests_created_by", columnList = "created_by")
+        @Index(name = "idx_tests_created_by", columnList = "created_by"),
+        @Index(name = "idx_tests_free", columnList = "is_free")
 })
 @Getter
 @Setter
@@ -63,6 +64,11 @@ public class OetTest {
     @Column(name = "is_published", nullable = false)
     @Builder.Default
     private boolean published = false;
+
+    // Open to applicants without an active package; hidden from them once they buy one.
+    @Column(name = "is_free", nullable = false)
+    @Builder.Default
+    private boolean free = false;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by", nullable = false)

@@ -63,6 +63,7 @@ public class TestService {
                 .description(request.description())
                 .subTestType(request.subTestType())
                 .totalTimeLimitMinutes(request.totalTimeLimitMinutes())
+                .free(Boolean.TRUE.equals(request.free()))
                 .createdBy(creator)
                 .build();
 
@@ -97,6 +98,9 @@ public class TestService {
         test.setDescription(request.description());
         test.setSubTestType(request.subTestType());
         test.setTotalTimeLimitMinutes(request.totalTimeLimitMinutes());
+        if (request.free() != null) {
+            test.setFree(request.free());
+        }
         return toSummary(test);
     }
 
@@ -281,7 +285,7 @@ public class TestService {
 
     // ── Applicant operations ──────────────────────────────────────────────
 
-    // Applicants see only the tests their package unlocks; admins see every published test.
+    // Applicants see only the tests their package unlocks (free tests when they have none); admins see every published test.
     @Transactional(readOnly = true)
     public Page<TestSummaryResponse> listPublishedTests(SubTestType subTestType, Pageable pageable, String userEmail) {
         User user = findUserByEmail(userEmail);
@@ -338,7 +342,7 @@ public class TestService {
         return new TestSummaryResponse(
                 test.getId(), test.getTitle(), test.getDescription(),
                 test.getSubTestType(), test.getTotalTimeLimitMinutes(),
-                test.isPublished(), creatorName, test.getCreatedAt()
+                test.isPublished(), test.isFree(), creatorName, test.getCreatedAt()
         );
     }
 
@@ -350,7 +354,7 @@ public class TestService {
         return new TestDetailResponse(
                 test.getId(), test.getTitle(), test.getDescription(),
                 test.getSubTestType(), test.getTotalTimeLimitMinutes(),
-                test.isPublished(), creatorName, test.getCreatedAt(), parts
+                test.isPublished(), test.isFree(), creatorName, test.getCreatedAt(), parts
         );
     }
 

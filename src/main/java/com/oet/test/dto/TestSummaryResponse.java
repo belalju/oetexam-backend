@@ -11,6 +11,7 @@ public record TestSummaryResponse(
         SubTestType subTestType,
         Integer totalTimeLimitMinutes,
         boolean published,
+        boolean free,
         String createdByName,
         LocalDateTime createdAt
 ) {}

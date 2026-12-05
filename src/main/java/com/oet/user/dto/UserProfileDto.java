@@ -1,5 +1,6 @@
 package com.oet.user.dto;
 
+import com.oet.payment.entity.PackageModules;
 import com.oet.user.entity.UserRole;
 
 import java.time.LocalDateTime;
@@ -18,5 +19,6 @@ public record UserProfileDto(
         LocalDateTime createdAt,
         String packageCode,
         Integer noOfAllowedTest,
+        PackageModules packageModules,
         LocalDateTime packageExpirationDate
 ) {}
