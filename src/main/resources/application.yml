@@ -67,7 +67,7 @@ app:
   google:
     client-id: ${GOOGLE_CLIENT_ID:480399955475-en9hgiaa5cf6bp6oggb86m0ffhnobpcr.apps.googleusercontent.com}
   mail:
-    from: ${MAIL_FROM:mentor@oetpractice.org}
+    from: ${MAIL_FROM:noreply@oetpractice.org}
     verification-token-expiration-hours: 24
     site-name: ${MAIL_SITE_NAME:OET Practice}
     support-email: ${MAIL_SUPPORT_EMAIL:admin@oetpractice.org}
